@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Independent Scaffolding Calculator – Realistic Model</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f5f5f7;
+      color: #111827;
+    }
+    h1, h2, h3 {
+      margin-top: 0;
+    }
+    .container {
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      margin-bottom: 16px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      display: block;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+      background: #f9fafb;
+    }
+    input:focus, select:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3);
+    }
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      background: #111827;
+      color: #ffffff;
+      margin-top: 8px;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .summary-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f3f4f6;
+    }
+    .summary-label {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .summary-value {
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    th, td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #6b7280;
+      background: #f9fafb;
+    }
+    tr:nth-child(even) td {
+      background: #fafafa;
+    }
+    .right {
+      text-align: right;
+    }
+    .error {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .muted {
+      font-size: 12px;
+      color: #6b7280;
+    }
+    canvas {
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+    }
+    @media (max-width: 640px) {
+      body {
+        padding: 8px;
+      }
+      .card {
+        padding: 12px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Independent Scaffolding Calculator – Real-World Model</h1>
+    <p class="muted">
+      Designed as a realistic replica of a professional independent scaffold calculator.
+      Uses height, length, width, load class, board/span limits, and labour norms to estimate
+      <strong>materials</strong>, <strong>manpower</strong>, and <strong>safe working load</strong>.
+      <br><strong>Estimation tool only – not a structural design.</strong>
+    </p>
+
+    <!-- INPUTS -->
+    <div class="card">
+      <h2>Inputs</h2>
+      <div class="grid">
+        <div>
+          <label for="height">Height (m)</label>
+          <input type="number" id="height" step="0.01" value="12" />
+        </div>
+        <div>
+          <label for="length">Length along façade (m)</label>
+          <input type="number" id="length" step="0.01" value="24" />
+        </div>
+        <div>
+          <label for="width">Width available (m)</label>
+          <input type="number" id="width" step="0.01" value="1.5" />
+        </div>
+        <div>
+          <label for="loadClass">Load Class (duty)</label>
+          <select id="loadClass">
+            <option value="2">Class 2 – 1.5 kN/m² (light)</option>
+            <option value="3" selected>Class 3 – 2.0 kN/m² (general)</option>
+            <option value="4">Class 4 – 3.0 kN/m² (heavy)</option>
+          </select>
+        </div>
+        <div>
+          <label for="liftHeight">Lift height (m)</label>
+          <input type="number" id="liftHeight" step="0.01" value="2.0" />
+        </div>
+        <div>
+          <label for="boardThickness">Board thickness (mm)</label>
+          <select id="boardThickness">
+            <option value="38" selected>38 mm timber boards</option>
+            <option value="50">50 mm boards</option>
+          </select>
+        </div>
+        <div>
+          <label for="boardedLifts">Boarded lifts (no.)</label>
+          <input type="number" id="boardedLifts" step="1" value="1" />
+        </div>
+        <div>
+          <label for="workingLifts">Simultaneous working lifts (no.)</label>
+          <input type="number" id="workingLifts" step="1" value="1" />
+        </div>
+        <div>
+          <label for="crewSize">Crew size (workers)</label>
+          <input type="number" id="crewSize" step="1" value="4" />
+        </div>
+        <div>
+          <label for="accessType">Access type</label>
+          <select id="accessType">
+            <option value="none">No dedicated access</option>
+            <option value="ladder" selected>Internal ladder bays</option>
+            <option value="stair">Stair towers</option>
+          </select>
+        </div>
+        <div>
+          <label for="hasReturns">Returns / corners</label>
+          <select id="hasReturns">
+            <option value="no" selected>No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+        <div>
+          <label for="hasLoadingBay">Loading bay</label>
+          <select id="hasLoadingBay">
+            <option value="no" selected>No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" id="calcBtn">Calculate</button>
+      <div id="error" class="error"></div>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="card">
+      <h2>Geometry & Platform Summary</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Scaffold volume (H × L × W)</div>
+          <div class="summary-value" id="scafVolume">– m³</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Platform area (L × effective width)</div>
+          <div class="summary-value" id="platformArea">– m²</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">No. of bays</div>
+          <div class="summary-value" id="baysOut">–</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">No. of lifts</div>
+          <div class="summary-value" id="liftsOut">–</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Effective platform width</div>
+          <div class="summary-value" id="platformWidthOut">– m</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Boards across platform</div>
+          <div class="summary-value" id="boardsOut">– boards</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">
+        Platform width is derived from width and load class using 225&nbsp;mm boards and
+        minimum board count per duty. Bays & lifts are snapped to realistic modules
+        based on load class and lift height.
+      </p>
+    </div>
+
+    <!-- MANPOWER -->
+    <div class="card">
+      <h2>Manpower – Work-face Hours</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Work-face area (H × L)</div>
+          <div class="summary-value" id="workFaceArea">– m²</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total man-hours (erect + dismantle)</div>
+          <div class="summary-value" id="manHours">– h</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Crew size</div>
+          <div class="summary-value" id="crewSizeOut">–</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Crew days (8 h/day)</div>
+          <div class="summary-value" id="crewDays">– days</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Workers for 1 day (8 h)</div>
+          <div class="summary-value" id="workersOneDay">– workers</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">
+        Man-hours are based on work-face area, load class, a height factor,
+        and complexity factors (access type, returns, loading bay). You can tweak
+        the norms in the code to match your company&apos;s productivity.
+      </p>
+    </div>
+
+    <!-- MATERIALS -->
+    <div class="card">
+      <h2>Material List – Tubes, Boards, Rails, etc.</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Material</th>
+            <th>Unit</th>
+            <th class="right">Piece length (m)</th>
+            <th class="right">Quantity</th>
+            <th class="right">Total length (m)</th>
+          </tr>
+        </thead>
+        <tbody id="materialBody"></tbody>
+      </table>
+      <p class="muted">
+        Tube quantities and lengths are driven from snapped bay/lift grid,
+        board span limitations, perimeter rails and toe boards, and typical
+        independent scaffold geometry (2 rows of standards).
+      </p>
+    </div>
+
+    <!-- LOADING -->
+    <div class="card">
+      <h2>Loading & Safe Working Load</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Load class</div>
+          <div class="summary-value" id="loadClassOut">–</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Design load (SWL) per m²</div>
+          <div class="summary-value" id="swlPerM2">– kN/m²</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Platform area per working lift</div>
+          <div class="summary-value" id="swlArea">– m²</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Total SWL (all working lifts)</div>
+          <div class="summary-value" id="swlTotal">–</div>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">
+        Safe working load uses the selected load class (e.g. Class 3 = 2.0 kN/m²)
+        multiplied by platform area and the number of simultaneous working lifts.
+      </p>
+    </div>
+
+    <!-- SKETCH -->
+    <div class="card">
+      <h2>Conceptual Sketch – Independent Scaffold</h2>
+      <p class="muted">
+        Not to scale. Shows bays and lifts as a simple elevation view,
+        similar in spirit to the sketch section of your Excel sheet.
+      </p>
+      <canvas id="sketch" width="900" height="260"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // ---------------- CONFIG ----------------
+    const scaffoldConfig = {
+      boardWidth: 0.225, // 225 mm
+      loadClasses: {
+        2: { qk: 1.5, maxBay: 2.4, maxTransom: 1.2, minBoards: 3 }, // Class 2
+        3: { qk: 2.0, maxBay: 2.0, maxTransom: 1.2, minBoards: 4 }, // Class 3
+        4: { qk: 3.0, maxBay: 1.8, maxTransom: 0.9, minBoards: 5 }, // Class 4 heavy
+      },
+      labour: {
+        baseErect: { 2: 0.30, 3: 0.35, 4: 0.45 }, // h/m² (erection)
+        baseDism:  { 2: 0.30, 3: 0.35, 4: 0.45 }, // h/m² (dismantle)
+        hoursPerDay: 8,
+      },
+    };
+
+    // ------------- UTILITIES -------------
+    function formatNumber(n, digits = 0) {
+      if (!Number.isFinite(n)) return "–";
+      return n.toLocaleString(undefined, {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+    }
+
+    function heightFactor(h) {
+      if (h > 16) return 1.4;
+      if (h > 12) return 1.3;
+      if (h > 8)  return 1.2;
+      if (h > 4)  return 1.1;
+      return 1.0;
+    }
+
+    // ------------- CORE CALCULATIONS -------------
+
+    function computeGrid(inputs, config) {
+      const { height, length, width, loadClass, liftHeight } = inputs;
+      const lc = config.loadClasses[loadClass];
+
+      const bayModule = lc.maxBay;
+      const transomSpanMaxFromLC = lc.maxTransom;
+
+      // Boards from width + min boards for this load class
+      const boardsFromWidth = Math.round(width / config.boardWidth);
+      const numBoards = Math.max(lc.minBoards, boardsFromWidth, 3);
+      const platformWidth = numBoards * config.boardWidth;
+
+      const bays = Math.max(1, Math.round(length / bayModule));
+      const lifts = Math.max(1, Math.round(height / liftHeight));
+
+      const bayLen = length / bays;
+      const liftHt = height / lifts;
+
+      const scafVolume = height * length * platformWidth;
+      const platformArea = length * platformWidth;
+      const workFaceArea = height * length;
+
+      // For transom spacing: board span limits
+      const transomSpanMax =
+        inputs.boardThickness === 38 ? transomSpanMaxFromLC : transomSpanMaxFromLC * 1.2;
+
+      return {
+        height,
+        length,
+        width,
+        loadClass,
+        liftHeight,
+        bays,
+        lifts,
+        bayLen,
+        liftHt,
+        platformWidth,
+        numBoards,
+        transomSpanMax,
+        scafVolume,
+        platformArea,
+        workFaceArea,
+      };
+    }
+
+    function computeMaterials(grid, inputs) {
+      const { bays, lifts, bayLen, liftHt, platformWidth, numBoards, transomSpanMax, height, length } = grid;
+      const rows = 2;                       // inner + outer line of standards
+      const boardedLifts = inputs.boardedLifts;
+
+      // Standards
+      const standardsQty = (bays + 1) * rows;
+      const standardsLen = height;
+
+      // Ledgers – along length at every lift
+      const ledgersQty = bays * rows * lifts;
+      const ledgersLen = bayLen;
+
+      // Transoms – across width at multiple positions along bay
+      const transomLinesPerBay = Math.max(2, Math.ceil(bayLen / transomSpanMax) + 1);
+      const transomsQty = bays * lifts * transomLinesPerBay;
+      const transomsLen = platformWidth;
+
+      // Braces (lengthwise façade braces)
+      const facadeBraceSpacingBays = 4;
+      const ledgerBracesQty = Math.max(1, Math.round(bays / facadeBraceSpacingBays) * rows);
+      const ledgerBraceLen = Math.sqrt(height * height + (bays * bayLen / 2) ** 2);
+
+      // Braces (widthwise)
+      const transomBracesQty = Math.max(2, Math.ceil(lifts / 2) * rows);
+      const transomBraceLen = Math.sqrt(platformWidth * platformWidth + height * height);
+
+      // Boards along length
+      const boardLength = bayLen;
+      const deckBoardsQty = numBoards * bays * boardedLifts;
+
+      // Toe boards around perimeter (length + width)
+      const perimeter = 2 * (length + platformWidth);
+      const toeBoardRuns = perimeter * boardedLifts;
+      const toeBoardPieceLen = bayLen;
+      const toeBoardPieces = Math.ceil(toeBoardRuns / toeBoardPieceLen);
+
+      // Rails – top and mid rails at boarded lifts around full perimeter
+      const railsPerLift = 2; // top + mid
+      const railRuns = perimeter * railsPerLift * boardedLifts;
+      const railPieceLen = bayLen;
+      const railPieces = Math.ceil(railRuns / railPieceLen);
+      const topRailPieces = railPieces / 2;
+      const midRailPieces = railPieces / 2;
+
+      // Base plates / jacks – one per standard
+      const basePlatesQty = standardsQty;
+
+      const materials = [
+        {
+          name: "Standards (vertical tubes)",
+          unit: "No.",
+          pieceLength: standardsLen,
+          quantity: standardsQty,
+        },
+        {
+          name: "Ledgers (along length)",
+          unit: "No.",
+          pieceLength: ledgersLen,
+          quantity: ledgersQty,
+        },
+        {
+          name: "Transoms (across width)",
+          unit: "No.",
+          pieceLength: transomsLen,
+          quantity: transomsQty,
+        },
+        {
+          name: "Façade braces (lengthwise)",
+          unit: "No.",
+          pieceLength: ledgerBraceLen,
+          quantity: ledgerBracesQty,
+        },
+        {
+          name: "Braces (widthwise)",
+          unit: "No.",
+          pieceLength: transomBraceLen,
+          quantity: transomBracesQty,
+        },
+        {
+          name: "Decking boards",
+          unit: "No.",
+          pieceLength: boardLength,
+          quantity: deckBoardsQty,
+        },
+        {
+          name: "Toe boards",
+          unit: "No.",
+          pieceLength: toeBoardPieceLen,
+          quantity: toeBoardPieces,
+        },
+        {
+          name: "Top rails (full perimeter)",
+          unit: "No.",
+          pieceLength: railPieceLen,
+          quantity: topRailPieces,
+        },
+        {
+          name: "Mid rails (full perimeter)",
+          unit: "No.",
+          pieceLength: railPieceLen,
+          quantity: midRailPieces,
+        },
+        {
+          name: "Base plates / jacks",
+          unit: "No.",
+          pieceLength: 0,
+          quantity: basePlatesQty,
+        },
+      ];
+
+      return materials;
+    }
+
+    function computeLabour(grid, inputs, config) {
+      const { workFaceArea, height, loadClass } = grid;
+      const { accessType, hasReturns, hasLoadingBay, crewSize } = inputs;
+
+      const baseErect = config.labour.baseErect[loadClass] || 0.35;
+      const baseDism  = config.labour.baseDism[loadClass]  || 0.35;
+
+      const hf = heightFactor(height);
+
+      let complexity = 1.0;
+      if (accessType === "stair") complexity += 0.15;
+      if (accessType === "ladder") complexity += 0.08;
+      if (hasReturns === "yes") complexity += 0.10;
+      if (hasLoadingBay === "yes") complexity += 0.10;
+
+      const manHours = workFaceArea * (baseErect + baseDism) * hf * complexity;
+
+      const hoursPerDay = config.labour.hoursPerDay;
+      const crewDays = manHours / (crewSize * hoursPerDay);
+      const workersForOneDay = Math.ceil(manHours / hoursPerDay);
+
+      return {
+        manHours,
+        crewDays,
+        workersForOneDay,
+      };
+    }
+
+    function computeLoads(grid, inputs, config) {
+      const lc = config.loadClasses[grid.loadClass];
+      const qk = lc.qk; // kN/m²
+      const area = grid.platformArea;
+      const workingLifts = inputs.workingLifts;
+
+      const swlPerM2 = qk;
+      const totalSWL_kN = swlPerM2 * area * workingLifts;
+      const totalSWL_kg = totalSWL_kN * 100; // approx
+
+      return {
+        swlPerM2,
+        area,
+        totalSWL_kN,
+        totalSWL_kg,
+      };
+    }
+
+    // ------------- SKETCH -------------
+    function drawSketch(grid) {
+      const canvas = document.getElementById("sketch");
+      const ctx = canvas.getContext("2d");
+      const wCanvas = canvas.width;
+      const hCanvas = canvas.height;
+
+      ctx.clearRect(0, 0, wCanvas, hCanvas);
+
+      const bays = grid.bays;
+      const lifts = grid.lifts;
+      const margin = 40;
+      const gridWidth = wCanvas - margin * 2;
+      const gridHeight = hCanvas - margin * 2 - 40;
+
+      const baySpacingPx = gridWidth / bays;
+      const liftSpacingPx = gridHeight / lifts;
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#4b5563";
+
+      // Vertical standards
+      for (let i = 0; i <= bays; i++) {
+        const x = margin + i * baySpacingPx;
+        ctx.beginPath();
+        ctx.moveTo(x, margin);
+        ctx.lineTo(x, margin + gridHeight);
+        ctx.stroke();
+      }
+
+      // Horizontal lifts
+      for (let j = 0; j <= lifts; j++) {
+        const y = margin + j * liftSpacingPx;
+        ctx.beginPath();
+        ctx.moveTo(margin, y);
+        ctx.lineTo(margin + gridWidth, y);
+        ctx.stroke();
+      }
+
+      // Highlight boarded lift(s) at top
+      ctx.fillStyle = "rgba(37, 99, 235, 0.18)";
+      const boardedY = margin + (lifts - 1) * liftSpacingPx;
+      ctx.fillRect(margin, boardedY, gridWidth, liftSpacingPx / 2);
+
+      // Labels
+      ctx.fillStyle = "#111827";
+      ctx.font = "12px system-ui";
+      ctx.fillText(`Bays = ${bays}`, margin, margin - 10);
+      ctx.fillText(`Lifts = ${lifts}`, margin + gridWidth - 70, margin - 10);
+
+      ctx.fillText(`Height ≈ ${grid.height.toFixed(2)} m`, margin, margin + gridHeight + 16);
+      ctx.fillText(`Length ≈ ${grid.length.toFixed(2)} m`, margin, margin + gridHeight + 32);
+      ctx.fillText(
+        `Effective platform width ≈ ${grid.platformWidth.toFixed(2)} m`,
+        margin,
+        margin + gridHeight + 48
+      );
+
+      ctx.font = "11px system-ui";
+      ctx.fillText(
+        "Conceptual sketch of independent scaffold – not to scale",
+        margin,
+        hCanvas - 10
+      );
+    }
+
+    // ------------- MAIN HANDLER -------------
+    function calculate() {
+      const errEl = document.getElementById("error");
+      errEl.textContent = "";
+
+      const height = parseFloat(document.getElementById("height").value);
+      const length = parseFloat(document.getElementById("length").value);
+      const width  = parseFloat(document.getElementById("width").value);
+      const loadClass = parseInt(document.getElementById("loadClass").value, 10);
+      const liftHeight = parseFloat(document.getElementById("liftHeight").value);
+      const boardThickness = parseInt(document.getElementById("boardThickness").value, 10);
+      const boardedLifts = parseInt(document.getElementById("boardedLifts").value, 10);
+      const workingLifts = parseInt(document.getElementById("workingLifts").value, 10);
+      const crewSize = parseInt(document.getElementById("crewSize").value, 10);
+      const accessType = document.getElementById("accessType").value;
+      const hasReturns = document.getElementById("hasReturns").value;
+      const hasLoadingBay = document.getElementById("hasLoadingBay").value;
+
+      if (!height || !length || !width || height <= 0 || length <= 0 || width <= 0) {
+        errEl.textContent = "Please enter valid positive values for height, length and width.";
+        return;
+      }
+      if (!liftHeight || liftHeight <= 0) {
+        errEl.textContent = "Lift height must be a positive value.";
+        return;
+      }
+      if (!crewSize || crewSize <= 0) {
+        errEl.textContent = "Crew size must be at least 1.";
+        return;
+      }
+
+      const inputs = {
+        height,
+        length,
+        width,
+        loadClass,
+        liftHeight,
+        boardThickness,
+        boardedLifts: Math.max(1, boardedLifts),
+        workingLifts: Math.max(1, workingLifts),
+        crewSize,
+        accessType,
+        hasReturns,
+        hasLoadingBay,
+      };
+
+      const grid = computeGrid(inputs, scaffoldConfig);
+      const materials = computeMaterials(grid, inputs);
+      const labour = computeLabour(grid, inputs, scaffoldConfig);
+      const loads = computeLoads(grid, inputs, scaffoldConfig);
+
+      // Summary outputs
+      document.getElementById("scafVolume").textContent =
+        formatNumber(grid.scafVolume, 2) + " m³";
+      document.getElementById("platformArea").textContent =
+        formatNumber(grid.platformArea, 2) + " m²";
+      document.getElementById("baysOut").textContent =
+        formatNumber(grid.bays);
+      document.getElementById("liftsOut").textContent =
+        formatNumber(grid.lifts);
+      document.getElementById("platformWidthOut").textContent =
+        formatNumber(grid.platformWidth, 3) + " m";
+      document.getElementById("boardsOut").textContent =
+        formatNumber(grid.numBoards);
+
+      // Manpower outputs
+      document.getElementById("workFaceArea").textContent =
+        formatNumber(grid.workFaceArea, 2) + " m²";
+      document.getElementById("manHours").textContent =
+        formatNumber(labour.manHours, 2) + " h";
+      document.getElementById("crewSizeOut").textContent =
+        formatNumber(inputs.crewSize);
+      document.getElementById("crewDays").textContent =
+        formatNumber(labour.crewDays, 2) + " days";
+      document.getElementById("workersOneDay").textContent =
+        formatNumber(labour.workersForOneDay);
+
+      // Materials table
+      const tbody = document.getElementById("materialBody");
+      tbody.innerHTML = "";
+      materials.forEach(row => {
+        const tr = document.createElement("tr");
+
+        const tdName = document.createElement("td");
+        tdName.textContent = row.name;
+
+        const tdUnit = document.createElement("td");
+        tdUnit.textContent = row.unit;
+
+        const tdPiece = document.createElement("td");
+        tdPiece.className = "right";
+        tdPiece.textContent =
+          row.pieceLength > 0 ? formatNumber(row.pieceLength, 2) : "–";
+
+        const tdQty = document.createElement("td");
+        tdQty.className = "right";
+        tdQty.textContent = formatNumber(row.quantity);
+
+        const tdTotalLen = document.createElement("td");
+        tdTotalLen.className = "right";
+        const totalLen =
+          row.pieceLength > 0 ? row.pieceLength * row.quantity : 0;
+        tdTotalLen.textContent =
+          row.pieceLength > 0 ? formatNumber(totalLen, 2) : "–";
+
+        tr.appendChild(tdName);
+        tr.appendChild(tdUnit);
+        tr.appendChild(tdPiece);
+        tr.appendChild(tdQty);
+        tr.appendChild(tdTotalLen);
+        tbody.appendChild(tr);
+      });
+
+      // Load outputs
+      document.getElementById("loadClassOut").textContent =
+        `Class ${grid.loadClass}`;
+      document.getElementById("swlPerM2").textContent =
+        formatNumber(loads.swlPerM2, 2) + " kN/m²";
+      document.getElementById("swlArea").textContent =
+        formatNumber(loads.area, 2) + " m²";
+      document.getElementById("swlTotal").textContent =
+        formatNumber(loads.totalSWL_kN, 2) + " kN (" +
+        formatNumber(loads.totalSWL_kg, 0) + " kg)";
+
+      // Sketch
+      drawSketch(grid);
+    }
+
+    document.getElementById("calcBtn").addEventListener("click", calculate);
+    window.addEventListener("load", calculate);
+  </script>
+</body>
+</html>
